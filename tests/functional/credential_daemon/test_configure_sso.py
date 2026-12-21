@@ -26,6 +26,9 @@ from awscli.customizations.credential_daemon.names import CLI_TAGS
 from awscli.customizations.credential_daemon.storage.ask import (
     CredentialStorage,
 )
+from awscli.customizations.credential_daemon.storage.lines import (
+    OLDER_SDKS_URL as URL,
+)
 from awscli.customizations.exceptions import (
     ConfigurationError,
     ParamValidationError,
@@ -78,8 +81,9 @@ ANSWERS = {
 }
 NEW_SESSION_QUESTION = (
     "Store sso-session 'acme' (profiles: the new profile) in the credential "
-    "daemon instead of in ~/.aws?\nTools built on older AWS SDKs won't be "
-    'able to use this profile (see docs for a workaround). [Y/n] '
+    "daemon instead of in ~/.aws?\nOlder AWS SDKs can't use this profile: "
+    f"they don't read the credential daemon. For a workaround, see {URL} "
+    '[Y/n] '
 )
 DAEMON_LINE = 'Credentials are stored in the credential daemon.\n'
 RESOLVE = (
@@ -128,7 +132,6 @@ def pick(account_id='555555555555', role_name='ReadOnly'):
 
 
 class SpyWriter(ConfigFileWriter):
-
     def __init__(self):
         super().__init__()
         self.writes = []
@@ -410,9 +413,9 @@ class TestExistingSession:
         assert rc == 0
         assert ask.call_args[0][0] == (
             "Store sso-session 'acme' (profiles: 'dev' and the new profile) "
-            "in the credential daemon instead of in ~/.aws?\nTools built on "
-            "older AWS SDKs won't be able to use these profiles (see docs "
-            'for a workaround). [Y/n] '
+            "in the credential daemon instead of in ~/.aws?\nOlder "
+            "AWS SDKs can't use these profiles: they don't read the "
+            f'credential daemon. For a workaround, see {URL} [Y/n] '
         )
         config = read_config(aws_dir)
         assert config.count('credential_daemon = sso.acme') == 2
@@ -603,9 +606,9 @@ class TestExistingSession:
         assert rc == 0
         assert ask.call_args[0][0] == (
             "Store sso-session 'acme' (profiles: 'dev') in the credential "
-            "daemon instead of in ~/.aws?\nTools built on older AWS SDKs "
-            "won't be able to use this profile (see docs for a "
-            'workaround). [Y/n] '
+            "daemon instead of in ~/.aws?\nOlder AWS SDKs can't use this "
+            "profile: they don't read the credential daemon. For a "
+            f'workaround, see {URL} [Y/n] '
         )
 
     def test_a_profile_given_by_profile_that_isnt_a_member_is_new(
@@ -616,9 +619,9 @@ class TestExistingSession:
         assert rc == 0
         assert ask.call_args[0][0] == (
             "Store sso-session 'acme' (profiles: 'dev' and the new profile) "
-            "in the credential daemon instead of in ~/.aws?\nTools built on "
-            "older AWS SDKs won't be able to use these profiles (see docs "
-            'for a workaround). [Y/n] '
+            "in the credential daemon instead of in ~/.aws?\nOlder "
+            "AWS SDKs can't use these profiles: they don't read the "
+            f'credential daemon. For a workaround, see {URL} [Y/n] '
         )
 
     def test_a_new_sign_in_leaves_out_the_old_pair_of_the_profile(
@@ -675,7 +678,6 @@ OPS = '''
 
 
 class TestQuotedProfileHeader:
-
     @pytest.mark.parametrize(
         'existing',
         [
@@ -701,7 +703,6 @@ class TestQuotedProfileHeader:
 
 
 class TestNamesWithABracket:
-
     @skip_if_header_ends_at_first_bracket
     def test_a_session_named_with_a_bracket_signs_in_with_files(
         self, fake, aws_dir, browser
@@ -822,7 +823,6 @@ def stopped_client():
 
 
 class TestNotAskedReplace:
-
     def run(self, fake, capsys, answer, how, profile):
         fake.seed('login.admin', kind=KIND_LOGIN, tags=CLI_TAGS)
         seen = []
@@ -973,7 +973,6 @@ FORCED_FILES_NOTES = {
 
 
 class TestForcedFilesReplace:
-
     def write(self, fake, aws_dir, case, saved=''):
         fake.seed('login.admin', kind=KIND_LOGIN, tags=CLI_TAGS)
         if case == 'scopes':
@@ -1953,7 +1952,6 @@ LEGACY_NAME = 'sso.acme.awsapps.com-start-66ae158b'
 
 
 class TestLegacyFormat:
-
     def test_the_question_names_the_group_and_the_answer_goes_on_the_profile(
         self, fake, aws_dir, browser, capsys
     ):
@@ -1974,8 +1972,9 @@ class TestLegacyFormat:
         assert ask.call_args[0][0] == (
             'Store the SSO sign-in for https://acme.awsapps.com/start '
             "(profiles: 'old' and the new profile) in the credential daemon "
-            "instead of in ~/.aws?\nTools built on older AWS SDKs won't be "
-            'able to use these profiles (see docs for a workaround). [Y/n] '
+            "instead of in ~/.aws?\nOlder AWS SDKs can't use these "
+            "profiles: they don't read the credential daemon. For a "
+            f'workaround, see {URL} [Y/n] '
         )
         file_login.assert_not_called()
         assert bootstraps(fake)[0]['provider']['remote'] is True
