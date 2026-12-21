@@ -1462,7 +1462,7 @@ class TestRemovalChecks:
         assert run.rc == 1
         assert run.out == STORED
         assert run.err == PREVIEW_LINE + (
-            'Kept the old keys in ~/.aws/credentials [dev]: '
+            'Kept the keys in ~/.aws/credentials [dev]: '
             '$HOME/.aws/config doesn\'t have credential_daemon = keys.dev '
             "for profile 'dev', so the profile still uses them.\n"
         )
@@ -1540,7 +1540,7 @@ class TestRemovalChecks:
         assert run.rc == 1
         assert run.out == STORED
         assert run.err == PREVIEW_LINE + (
-            'Kept the old keys in ~/.aws/credentials [dev]: the AWS CLI '
+            'Kept the keys in ~/.aws/credentials [dev]: the AWS CLI '
             "couldn't read the files again (Unable to parse config file: "
             f"{home / 'credentials'}).\n"
         )
@@ -1571,7 +1571,7 @@ class TestRemovalChecks:
         )
         assert run.out == STORED
         assert run.err == PREVIEW_LINE + (
-            'Kept the old keys in ~/.aws/config [default]: ~/.aws/config now '
+            'Kept the keys in ~/.aws/config [default]: ~/.aws/config now '
             "has two sections for profile 'default'.\n"
         )
         assert read(home, 'config') == (
@@ -1751,7 +1751,7 @@ class TestRemovalChecks:
         run = configure(fake, capsys, answer=answer, **new_pair())
         assert run.rc == 1
         assert run.err == PREVIEW_LINE + (
-            'Kept the old keys in ~/.aws/credentials [dev]: they changed '
+            'Kept the keys in ~/.aws/credentials [dev]: they changed '
             'while aws configure ran.\n'
         )
         assert read(home, 'credentials') == f'[dev]\n{OLD_PAIR}'
